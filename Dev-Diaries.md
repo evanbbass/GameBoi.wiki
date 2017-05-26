@@ -1,7 +1,7 @@
 # Week 1
 ## 5/23/2017
 Using the [Game Boy Hardware Documentation](http://marc.rawer.de/Gameboy/Docs/GBCPUman.pdf), I set up the initial classes for the Game Boy's memory. Initially everything was done in one monolithic Memory class, with each segment (Cartridge ROM, Video RAM, Switchable RAM, etc.) contained within its own byte array:
-```
+```c++
 uint8_t Cartridge[0x8000]; // 0x0000 - 0x8000
 uint8_t VideoRAM[0x2000]; // 0x8000 - 0x9FFF
 uint8_t SwitchableRAM[0x2000]; // 0xA000 - 0xBFFF
@@ -13,7 +13,7 @@ uint8_t IO[0x80]; // 0xFF00 - 0xFF7F
 uint8_t ZeroPageRAM[0x80]; // 0xFF80 - 0xFFFF
 ```
 To enable easier access to specific bytes within the memory, I added an indexing operator, which would get the byte from the correct memory segment:
-```
+```c++
 uint8_t& operator[](uint16_t address)
 {
 	if (address < 0x8000)
@@ -59,7 +59,7 @@ uint8_t& operator[](uint16_t address)
 }
 ```
 While this works for individual bytes, some instructions require words. In addition, the syntax could likely get confusing, so I also added Read and Write functions for both bytes and words (words will do bit-shifting of byte reads/writes):
-```
+```c++
 uint8_t Memory::ReadByte(uint16_t address) const
 {
 	return (*this)[address];
@@ -89,7 +89,7 @@ Today I added VS Unit Tests to make sure the hardware emulation behaves as expec
 ## 5/25/2017
 More refactoring today. The first thing I did was I switched the Cartridge from being a fixed two ROM banks to being a vector of ROM banks, with an index indicating which bank will be accessed from the upper 16k of addresses.
 
-```
+```c++
 std::vector<std::array<uint8_t, BANK_SIZE>> mBanks;
 uint32_t mSwitchableBankIndex;
 //...
